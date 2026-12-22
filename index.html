@@ -79,7 +79,7 @@ const FLAT=['PC8002S-1','PC8002-14','PC8020-27','PC8021-08','PC8069-01','PC8828-
 const LAMS=['LAJ001-1','LAJ001-7','LAJ003-3','LAJ9616-6','LAJ9616-9','LAJ9616-10','LAJ9616-14','LAJ9616-16'];
 // [名稱, 類型, 品項, 樹種／花色]
 const C=[
-['海島型完工價','f',SOLID,WOOD],
+['海島型完工價','f',[...SOLID,'訂製藝術拼花'],WOOD],
 ['SPC完工價','f',SPC,[]],
 ['超耐磨完工價','f',LAM,LAMS],
 ['樓梯板完工價','s',['集成實木樓梯板','海島型複合拼接樓梯板','SPC樓梯板'],['松木','北美楓木','橡木']],
@@ -100,9 +100,19 @@ const cat=()=>C.find(c=>c[0]===S.cat);
 const item=()=>$('itemX').value.trim()||S.item||'';
 const species=()=>$('spX').value.trim()||S.sp||'';
 const acc=()=>item().includes('|');
+// 花型: [規格, 條數, 參考平鋪價]
+const ART={'荷葉型':['600*600*14.5mm',120,22000],'圓舞曲':['600*600*14.5mm',120,22000],'風箏型':['450*450*14.5mm',120,19000],'風車型':['14.5mm',120,19000],'葉型':['14mm',300,24000]};
+const isArt=()=>item()==='訂製藝術拼花';
+function itemExtras(){
+ const art=isArt();S.pat=art?'':'一般拼';S.way='';$('hi').value=$('price').value='';
+ $('patBox').firstElementChild.textContent=art?'花型':'拼法';
+ chips('pat',art?Object.keys(ART):['一般拼','魚骨拼','人字拼'],'pat',()=>{autoSpec();flow()});
+ chips('way',art?['平鋪','直鋪']:['平鋪','直鋪','直貼'],'way',()=>{$('hi').value=S.way==='直貼'?'1.2':'';$('c1').checked=$('c2').checked=false;flow()});
+}
 const spList=()=>item().includes('平紋')?FLAT:item().includes('萊克')||item().startsWith('SPC')?LAKE:cat()[3];
 function autoSpec(){
  const n=cat()[0];if(n.startsWith('樓梯'))return;
+ if(n.startsWith('海島型')){const a=isArt()&&ART[S.pat];if(a)$('spec').value=a[0]+'/'+a[1]+'條+F1俄羅斯樺木夾板';else if($('spec').value.includes('+F1'))$('spec').value=''}
  if(n.startsWith('SPC'))$('spec').value=item().includes('萊克')?'1535*230*8mm':item().includes('平紋')?'1220*228.6*6.5mm':'';
  if(n.startsWith('超耐磨'))$('spec').value=/^LAJ00/.test(species())?'1216*196*8mm':/^LAJ9616/.test(species())?'1515*238*8mm':'';
 }
@@ -111,15 +121,16 @@ function flow(){
  const c=cat(); if(!c)return;
  const t=c[1], stair=c[0].startsWith('樓梯');
  const show=(id,on)=>{if(on&&$(id).hidden)bounce($(id));$(id).hidden=!on};
- const ok2=!!item(), ok3=ok2&&(acc()||!!species());
+ const ok2=!!item(), ok3=ok2&&(acc()||(isArt()?!!S.pat:!!species()));
  const ok4=ok3&&(acc()||!!$('spec').value.trim());
- show('s2',true);$('cntBox').hidden=!c[0].startsWith('海島型');$('colBox').hidden=!/^(海島型|樓梯板)/.test(c[0]);show('patBox',item()==='精緻海島型');show('s3',ok2&&!acc());show('s4',ok3);
- $('spec').hidden=acc();$('plyBox').hidden=acc()||!c[0].startsWith('海島型');$('part').hidden=!stair;
+ show('s2',true);$('cntBox').hidden=isArt()||!c[0].startsWith('海島型');$('colBox').hidden=!/^(海島型|樓梯板)/.test(c[0]);show('patBox',item()==='精緻海島型'||isArt());show('s3',ok2&&!acc());show('s4',ok3);
+ $('spec').hidden=acc();$('plyBox').hidden=isArt()||acc()||!c[0].startsWith('海島型');$('part').hidden=!stair;
  show('s5',t==='f'&&ok4);
  $('extra').hidden=!S.way;
  $('cks').hidden=S.way==='直鋪'&&c[0]!=='海島型完工價';
  show('s6',ok4&&(t!=='f'||!!S.way));
- $('h3').textContent=/SPC|超耐磨/.test(c[0])?'花色型號':'樹種';
+ $('h3').textContent=/SPC|超耐磨/.test(c[0])?'花色型號':isArt()?'樹種（選填）':'樹種';
+ $('price').placeholder=isArt()&&ART[S.pat]&&S.way==='平鋪'?'請填金額（參考平鋪價 '+ART[S.pat][2]+'）':'請填金額';
  $('h6').textContent=(t==='m'||t==='x'?'材料現金價':t==='s'?'完工價':S.way+'優惠價')+'（元／'+unit()+'）';
 }
 function unit(){
@@ -130,18 +141,17 @@ function unit(){
 function pickCat(){
  S={cat:S.cat,part:'一般踏板',pat:'一般拼',cnt:'不標示',col:'不標示'};['itemX','spX','cntX','colX','spec','qty','price','hi'].forEach(i=>$(i).value='');$('c1').checked=$('c2').checked=$('ply').checked=false;$('msg').textContent='';
  const c=cat();
- chips('item',c[2],'item',()=>{$('itemX').value='';S.sp='';$('spX').value='';spChips();autoSpec();flow()});
+ chips('item',c[2],'item',()=>{$('itemX').value='';S.sp='';$('spX').value='';itemExtras();spChips();autoSpec();flow()});
  spChips();
- chips('pat',['一般拼','魚骨拼','人字拼'],'pat',flow);
  chips('cnt',['不標示','120條','150條','200條','300條'],'cnt',()=>{$('cntX').value='';flow()});
  chips('col',['不標示','本色','訂製色'],'col',()=>{$('colX').value='';flow()});
  chips('part',['一般踏板','三角轉台','方形轉台'],'part',flow);
- chips('way',['平鋪','直鋪','直貼'],'way',()=>{$('hi').value=S.way==='直貼'?'1.2':'';$('c1').checked=$('c2').checked=false;flow()});
+ itemExtras();
  flow();
 }
 chips('cat',C.map(c=>c[0]),'cat',pickCat);
 ['cnt','col'].forEach(k=>$(k+'X').oninput=()=>{S[k]='不標示';[...$(k).children].forEach((b,i)=>b.setAttribute('aria-pressed',!i&&!$(k+'X').value))});
-['itemX','spX','spec'].forEach(i=>$(i).oninput=()=>{if(i==='itemX'){S.item='';[...$('item').children].forEach(b=>b.setAttribute('aria-pressed',false));S.sp='';spChips();autoSpec()}if(i==='spX'){S.sp='';[...$('sp').children].forEach(b=>b.setAttribute('aria-pressed',false));autoSpec()}flow()});
+['itemX','spX','spec'].forEach(i=>$(i).oninput=()=>{if(i==='itemX'){S.item='';[...$('item').children].forEach(b=>b.setAttribute('aria-pressed',false));S.sp='';itemExtras();spChips();autoSpec()}if(i==='spX'){S.sp='';[...$('sp').children].forEach(b=>b.setAttribute('aria-pressed',false));autoSpec()}flow()});
 
 $('add').onclick=()=>{
  const c=cat(),t=c[1],stair=c[0].startsWith('樓梯');
@@ -154,6 +164,7 @@ $('add').onclick=()=>{
  let n=pick('cnt'),col=pick('col');
  if(/^\d+$/.test(n))n+='條';
  title+=n;
+ if(isArt())title=name+'-'+S.pat+(s?'-'+s:'');
  if(stair&&S.part!=='一般踏板')title='［'+S.part+'］'+title;
  if(name==='精緻海島型'&&S.pat!=='一般拼')title+=S.pat;
  if(col)title+='（'+col+'）';
@@ -170,6 +181,7 @@ $('add').onclick=()=>{
   else if(c[0]!=='海島型完工價')lines.push('▪️完成高度約'+hi+'公分','（含當日完工矽利康收邊，其餘配件視現場空間需求加購另計喔！）');
   else lines.push(`（含${pad}完工當日矽利康收邊，完成高度約${hi}公分)`);
  }
+ if(isArt())lines.push('此報價為拼花四周平切收邊');
  if(t==='s')lines.push(name.startsWith('SPC')?'（含踏立面L條+矽利康收邊)':'（含本色塗裝、前緣倒角及止滑溝2條、透明矽利康收邊）');
  const g=t==='f'?'f':t==='s'?'s':t==='x'||name.startsWith('SPC')?'x':'m';
  list.push({g,title,body:lines.join('\n')});
