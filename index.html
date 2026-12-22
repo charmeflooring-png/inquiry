@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>木地板網路初步報價</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f0ea;--paper:#FFFCF6;--ink:#3E3A39;--mist:#a6b3be;--navy:#28344a;--wood:#71594a;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Serif TC",serif}
+nav{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:3px solid var(--ink);display:flex;justify-content:center;gap:8px;padding:10px}
+nav a{color:var(--ink);text-decoration:none;padding:4px 16px;border:3px solid var(--ink);border-radius:99px;font-weight:700}
+main{max-width:620px;margin:auto;padding:16px}
+section,header{background:var(--paper);border:3px solid var(--ink);border-radius:28px;padding:20px;margin-bottom:16px}
+header{text-align:center}
+h1{font-size:1.75rem;color:var(--navy);letter-spacing:.08em}
+h2{font-size:1.1rem;color:var(--navy);margin-bottom:10px}
+.step{margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button,input{font:inherit;color:var(--ink);border:3px solid var(--ink);border-radius:16px;background:var(--paper);padding:8px 14px;min-height:46px}
+button{cursor:pointer;font-weight:700}
+button[aria-pressed=true]{background:var(--navy);color:var(--paper)}
+input{width:100%;margin-top:8px}
+:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+label{display:block;margin-top:8px}
+label.ck{display:inline-block;margin-right:16px}
+.ck input{width:auto;min-height:0;margin:0 6px 0 0}
+.money{background:var(--mist);border:3px solid var(--ink);border-radius:20px;padding:14px}
+.main{width:100%;background:var(--wood);color:var(--paper);margin-top:12px}
+li{list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:3px dotted var(--mist);padding:8px 0}
+pre{white-space:pre-wrap;font:inherit;background:var(--bg);border:3px solid var(--ink);border-radius:20px;padding:16px;margin-top:12px}
+[hidden]{display:none!important}
+.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.025)}}
+.sway{transform-origin:75px 150px;animation:sway 4s ease-in-out infinite alternate}
+.leaf{animation:float 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes float{to{transform:translate(6px,10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><a href="#home">首頁</a><a href="#make">估價</a><a href="#result">報價單</a></nav>
+<main>
+<header id="home">
+<svg viewBox="0 0 320 210" width="100%" role="img" aria-label="樹與木地板插圖">
+<g stroke="#3E3A39" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g class="sway"><path d="M68 152V92h14v60z" fill="#71594a"/><circle cx="75" cy="65" r="42" fill="#a6b3be"/><path d="M75 100V60m0 18L58 64m17 4l18-16" fill="none"/></g>
+<circle cx="245" cy="65" r="38" fill="#71594a"/><g fill="none" stroke="#FFFCF6"><circle cx="245" cy="65" r="27"/><ellipse cx="247" cy="63" rx="16" ry="15"/><circle cx="248" cy="62" r="5"/></g>
+<path class="leaf" d="M140 50q28-22 42 4q-28 20-42-4z" fill="#a6b3be"/>
+<path d="M15 152h290v48H15z" fill="#71594a"/><path d="M15 176h290M110 152v24M225 152v24M70 176v24M175 176v24" fill="none"/>
+<path d="M30 165q25-7 55 0M130 164q35 8 70 0M90 189q25 7 55 0M210 188q35-8 70 0" fill="none" stroke="#FFFCF6"/>
+</g></svg>
+<h1>木地板初步報價</h1>
+<p>選品項、填規格與金額，一鍵複製給客人</p>
+</header>
+
+<section id="make">
+<div class="step"><h2>報價類別</h2><div class="chips" id="cat"></div></div>
+<div class="step" id="s2" hidden><h2>品項</h2><div class="chips" id="item"></div><input id="itemX" placeholder="或自行輸入品項"></div>
+<div class="step" id="s3" hidden><h2 id="h3">樹種</h2><div class="chips" id="sp"></div><input id="spX" placeholder="或自行輸入樹種／花色型號"><input id="suf" placeholder="品名補充（選填），例：人字300條（訂製色）"></div>
+<div class="step" id="s4" hidden><h2>規格</h2><input id="spec" placeholder="例：90*14 或 90*14/F1俄羅斯樺木夾板"><div id="part" class="chips" style="margin-top:8px"></div><input id="qty" inputmode="numeric" placeholder="數量（選填），例：17"></div>
+<div class="step" id="s5" hidden><h2>施工方式</h2><div class="chips" id="way"></div>
+<div id="extra" hidden><label>完成高度（公分）<input id="hi" inputmode="decimal" placeholder="例：2.7"></label><div id="cks"><label class="ck"><input type="checkbox" id="c1">含防潮布</label><label class="ck"><input type="checkbox" id="c2">含靜音墊</label></div></div></div>
+<div class="step money" id="s6" hidden><h2 id="h6">金額</h2><input id="price" inputmode="numeric" placeholder="請填金額"><button class="main" id="add">加入報價單</button><p id="msg" role="alert"></p></div>
+</section>
+
+<section id="result"><h2>報價單</h2><ul id="list"></ul><pre id="out"></pre><button class="main" id="copy">複製報價內容</button><button id="clear" style="width:100%;margin-top:8px">清空重來</button></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const WOOD=['橡木','北美胡桃','水曲柳','緬甸柚木','北美楓木'];
+const SOLID=['精緻海島型','佳木思海島型','緬甸柚木集成海島型','橡木集成海島型','魚骨拼精緻海島型'];
+const SPC=['SPC卡扣-萊克系列','SPC'], LAM=['超耐磨卡扣','超耐磨卡扣-黑基材系列'];
+const SPCS=['納庫魯PCM075','馬西森PCM076'], LAMS=['LAJ9616-9','LAJ9616-6','LAJ001-7'];
+// [名稱, 類型, 品項, 樹種／花色]
+const C=[
+['海島型完工價','f',SOLID,WOOD],
+['SPC完工價','f',SPC,SPCS],
+['超耐磨完工價','f',LAM,LAMS],
+['樓梯板完工價','s',['集成實木樓梯板','海島型複合拼接樓梯板','SPC樓梯板'],['松木','北美楓木','橡木','萊克PCM076馬西森']],
+['海島型材料價','m',['精緻海島型','佳木思海島型','佳木思專用防水膠（500ml）|瓶','F1四方落葉松板3尺*6尺|片','四分防蟲底板4尺*8尺|片','防潮布|捲','IXPE靜音墊|捲'],WOOD],
+['SPC材料價','x',['SPC奈米鋅抗菌系列','SPC平紋系列','SPC卡扣-萊克系列'],SPCS],
+['超耐磨材料價','x',LAM,LAMS],
+['樓梯板材料價','m',['集成實木樓梯板','海島型複合拼接樓梯板'],['松木','北美楓木','橡木']]
+];
+let S={},list=[];
+try{list=JSON.parse(localStorage.getItem('floorQuote'))||[]}catch(e){}
+const bounce=e=>{e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
+function chips(box,arr,key,after){
+ $(box).innerHTML='';
+ arr.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v.split('|')[0];b.setAttribute('aria-pressed',S[key]===v);
+ b.onclick=()=>{S[key]=v;[...$(box).children].forEach(x=>x.setAttribute('aria-pressed',x===b));bounce(b);after()};$(box).append(b)})
+}
+const cat=()=>C.find(c=>c[0]===S.cat);
+const item=()=>$('itemX').value.trim()||S.item||'';
+const species=()=>$('spX').value.trim()||S.sp||'';
+const acc=()=>item().includes('|');
+function flow(){
+ const c=cat(); if(!c)return;
+ const t=c[1], stair=c[0].startsWith('樓梯');
+ const show=(id,on)=>{if(on&&$(id).hidden)bounce($(id));$(id).hidden=!on};
+ const ok2=!!item(), ok3=ok2&&(acc()||!!species());
+ const ok4=ok3&&(acc()||!!$('spec').value.trim());
+ show('s2',true);show('s3',ok2&&!acc());show('s4',ok3);
+ $('spec').hidden=acc();$('part').hidden=!stair;
+ show('s5',t==='f'&&ok4);
+ $('extra').hidden=!S.way;
+ $('cks').hidden=S.way==='直鋪'&&c[0]!=='海島型完工價';
+ show('s6',ok4&&(t!=='f'||!!S.way));
+ $('h3').textContent=/SPC|超耐磨/.test(c[0])?'花色型號':'樹種';
+ $('h6').textContent=(t==='m'||t==='x'?'材料現金價':t==='s'?'完工價':S.way+'優惠價')+'（元／'+unit()+'）';
+}
+function unit(){
+ if(acc())return item().split('|')[1];
+ if(cat()[0].startsWith('樓梯'))return S.part&&S.part!=='一般踏板'?'個':item().startsWith('SPC')?'踏':'階';
+ return '坪';
+}
+function pickCat(){
+ S={cat:S.cat,part:'一般踏板'};['itemX','spX','suf','spec','qty','price','hi'].forEach(i=>$(i).value='');$('c1').checked=$('c2').checked=false;$('msg').textContent='';
+ const c=cat();
+ chips('item',c[2],'item',()=>{$('itemX').value='';flow()});
+ chips('sp',c[3],'sp',()=>{$('spX').value='';flow()});
+ chips('part',['一般踏板','三角轉台','方形轉台'],'part',flow);
+ chips('way',['平鋪','直鋪','直貼'],'way',()=>{$('hi').value=S.way==='直貼'?'1.2':'';$('c1').checked=$('c2').checked=false;flow()});
+ flow();
+}
+chips('cat',C.map(c=>c[0]),'cat',pickCat);
+['itemX','spX','spec'].forEach(i=>$(i).oninput=()=>{if(i==='itemX'){S.item='';[...$('item').children].forEach(b=>b.setAttribute('aria-pressed',false))}if(i==='spX'){S.sp='';[...$('sp').children].forEach(b=>b.setAttribute('aria-pressed',false))}flow()});
+
+$('add').onclick=()=>{
+ const c=cat(),t=c[1],stair=c[0].startsWith('樓梯');
+ const price=$('price').value.replace(/[,\s$]/g,''),hi=$('hi').value.trim();
+ if(!(+price>0)){$('msg').textContent='請填金額（數字）';return}
+ if(t==='f'&&!hi){$('msg').textContent='請先填完成高度';$('hi').focus();return}
+ const name=item().split('|')[0],s=acc()?'':species();
+ let title=stair?(name.startsWith('SPC')?name+'（'+s+'）':s+name):s?name+'-'+s:name;
+ title+=$('suf').value.trim()&&!acc()?$('suf').value.trim():'';
+ if(stair&&S.part!=='一般踏板')title='［'+S.part+'］'+title;
+ const lines=[];
+ const sp=$('spec').value.trim(),m=sp.match(/^(\d+(?:\.\d+)?)\s*[*xX×]\s*(\d+(?:\.\d+)?)(.*)$/);
+ if(!acc())lines.push('▪️規格：'+(stair||!m?sp:m[1]+'寬*'+m[2]+'mm厚'+m[3]));
+ const label=t==='f'?S.way.replace('直貼','直鋪')+'優惠價':t==='s'?'完工價':'材料現金價';
+ lines.push('▪️'+label+'：$'+price+'/'+unit()+($('qty').value.trim()?'———共'+$('qty').value.trim()+unit():''));
+ if(t==='f'){
+  const pad=[$('c1').checked&&!$('cks').hidden&&'防潮布',$('c2').checked&&!$('cks').hidden&&'靜音墊'].filter(Boolean).map(x=>x+'、').join('');
+  if(S.way==='平鋪')lines.push(`（含${pad}F1四分底板及完工當日矽利康收邊，完成高度約${hi}公分)`);
+  else if(S.way==='直貼')lines.push(`（不打釘直貼施工含${pad}完工當日矽利康收邊，完成高度約${hi}公分)`);
+  else if(c[0]!=='海島型完工價')lines.push('▪️完成高度約'+hi+'公分','（含當日完工矽利康收邊，其餘配件視現場空間需求加購另計喔！）');
+  else lines.push(`（含${pad}完工當日矽利康收邊，完成高度約${hi}公分)`);
+ }
+ if(t==='s')lines.push(name.startsWith('SPC')?'（含踏立面L條+矽利康收邊)':'（含本色塗裝、前緣倒角及止滑溝2條、透明矽利康收邊）');
+ const g=t==='f'?'f':t==='s'?'s':t==='x'||name.startsWith('SPC')?'x':'m';
+ list.push({g,title,body:lines.join('\n')});
+ $('price').value='';$('msg').textContent='已加入報價單';render();bounce($('result'));
+};
+const G={
+f:['完工價','您好！\n\n依您提供的坪數估價','以上依您提供的坪數概估\n如實際測量坪數有異須另行估價\n報價未稅 7日內有效\n**數量不含損耗**\n尾款會依實際用料數量收款（實作實算）'],
+s:['樓梯板完工價','您好！\n\n依您提供的規格幫您概估','報價7日有效，\n數量未經丈量以您提供的尺寸數量估價，施工時若有不足而增加材料或再次施工，所衍生之費用需另計！\n此報價以RC樓梯直貼施工估算，如需其他施工固定法，需另行討論報價！'],
+m:['材料價','您好！\n\n依您提供的數量報價','此為訂製品，恕不退貨\n單價含塗裝，不含安裝\n\n報價未稅且不含運 7日內有效\n請自行計算含損耗率後的數量下單\n如需第二次補料\n顏色可能有些微色差且費用另計\n未付定金恕不留貨'],
+x:['SPC／超耐磨材料價','您好！\n\n依您提供的數量報價','拆箱恕不退貨\n單價不含安裝\n\n以上材料不含配件\n報價未稅不含運，7日內有效\n請自行計算含損耗率後的數量下單\n未付定金恕不留貨']};
+function render(){
+ try{localStorage.setItem('floorQuote',JSON.stringify(list))}catch(e){}
+ $('list').innerHTML='';
+ list.forEach((q,i)=>{const li=document.createElement('li'),n=document.createElement('span'),b=document.createElement('button');n.textContent=q.title;b.textContent='刪除';b.onclick=()=>{list.splice(i,1);render()};li.append(n,b);$('list').append(li)});
+ $('out').textContent=Object.keys(G).map(k=>{const a=list.filter(q=>q.g===k);if(!a.length)return'';
+  return G[k][0]+'\n\n'+G[k][1]+'\n\n'+a.map((q,i)=>('➊➋➌➍➎➏➐➑➒➓'[i]||i+1+'.')+' '+q.title+'\n'+q.body).join('\n\n')+'\n\n'+G[k][2]}).filter(Boolean).join('\n\n――――――\n\n')||'還沒有品項，請先在上方估價。';
+}
+$('copy').onclick=async()=>{
+ if(!list.length)return;const t=$('out').textContent;
+ try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+ $('copy').textContent='已複製';setTimeout(()=>$('copy').textContent='複製報價內容',1500);
+};
+$('clear').onclick=()=>{list=[];render()};
+render();
+</script>
+</body>
+</html>
