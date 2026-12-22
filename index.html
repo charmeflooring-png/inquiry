@@ -59,7 +59,7 @@ pre{white-space:pre-wrap;font:inherit;background:var(--bg);border:3px solid var(
 
 <section id="make">
 <div class="step"><h2>報價類別</h2><div class="chips" id="cat"></div></div>
-<div class="step" id="s2" hidden><h2>品項</h2><div class="chips" id="item"></div><input id="itemX" placeholder="或自行輸入品項"><div id="patBox" hidden><h2 style="margin-top:12px">拼法</h2><div class="chips" id="pat"></div></div></div>
+<div class="step" id="s2" hidden><h2>品項</h2><div class="chips" id="item"></div><input id="itemX" placeholder="或自行輸入品項"><div id="patBox" hidden><h2 style="margin-top:12px">拼法</h2><div class="chips" id="pat"></div><input id="patX" placeholder="或自行輸入花型" hidden></div></div>
 <div class="step" id="s3" hidden><h2 id="h3">樹種</h2><div class="chips" id="sp"></div><input id="spX" placeholder="或自行輸入樹種／花色型號"><div id="cntBox" hidden><h2 style="margin-top:12px">條數</h2><div class="chips" id="cnt"></div><input id="cntX" placeholder="或自行輸入條數"></div><div id="colBox" hidden><h2 style="margin-top:12px">顏色</h2><div class="chips" id="col"></div><input id="colX" placeholder="或自行輸入顏色"></div></div>
 <div class="step" id="s4" hidden><h2>規格</h2><input id="spec" placeholder="例：90*14"><label class="ck" id="plyBox" hidden><input type="checkbox" id="ply">加上 F1俄羅斯樺木夾板</label><div id="part" class="chips" style="margin-top:8px"></div><input id="qty" inputmode="numeric" placeholder="數量（選填），例：17"></div>
 <div class="step" id="s5" hidden><h2>施工方式</h2><div class="chips" id="way"></div>
@@ -106,7 +106,9 @@ const isArt=()=>item()==='訂製藝術拼花';
 function itemExtras(){
  const art=isArt();S.pat=art?'':'一般拼';S.way='';$('hi').value=$('price').value='';
  $('patBox').firstElementChild.textContent=art?'花型':'拼法';
- chips('pat',art?Object.keys(ART):['一般拼','魚骨拼','人字拼'],'pat',()=>{autoSpec();flow()});
+ $('patX').value='';$('patX').hidden=!art;
+ $('patX').oninput=()=>{S.pat=$('patX').value.trim();[...$('pat').children].forEach(b=>b.setAttribute('aria-pressed',false));autoSpec();flow()};
+ chips('pat',art?Object.keys(ART):['一般拼','魚骨拼','人字拼'],'pat',()=>{$('patX').value='';autoSpec();flow()});
  chips('way',art?['平鋪','直鋪']:['平鋪','直鋪','直貼'],'way',()=>{$('hi').value=S.way==='直貼'?'1.2':'';$('c1').checked=$('c2').checked=false;flow()});
 }
 const spList=()=>item().includes('平紋')?FLAT:item().includes('萊克')||item().startsWith('SPC')?LAKE:cat()[3];
@@ -124,7 +126,7 @@ function flow(){
  const ok2=!!item(), ok3=ok2&&(acc()||(isArt()?!!S.pat:!!species()));
  const ok4=ok3&&(acc()||!!$('spec').value.trim());
  show('s2',true);$('cntBox').hidden=isArt()||!c[0].startsWith('海島型');$('colBox').hidden=!/^(海島型|樓梯板)/.test(c[0]);show('patBox',item()==='精緻海島型'||isArt());show('s3',ok2&&!acc());show('s4',ok3);
- $('spec').hidden=acc();$('plyBox').hidden=isArt()||acc()||!c[0].startsWith('海島型');$('part').hidden=!stair;
+ $('spec').hidden=acc();$('plyBox').hidden=(isArt()&&!!ART[S.pat])||acc()||!c[0].startsWith('海島型');$('part').hidden=!stair;
  show('s5',t==='f'&&ok4);
  $('extra').hidden=!S.way;
  $('cks').hidden=S.way==='直鋪'&&c[0]!=='海島型完工價';
