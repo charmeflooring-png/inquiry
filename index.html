@@ -59,9 +59,9 @@ pre{white-space:pre-wrap;font:inherit;background:var(--bg);border:3px solid var(
 
 <section id="make">
 <div class="step"><h2>報價類別</h2><div class="chips" id="cat"></div></div>
-<div class="step" id="s2" hidden><h2>品項</h2><div class="chips" id="item"></div><input id="itemX" placeholder="或自行輸入品項"></div>
-<div class="step" id="s3" hidden><h2 id="h3">樹種</h2><div class="chips" id="sp"></div><input id="spX" placeholder="或自行輸入樹種／花色型號"><input id="suf" placeholder="品名補充（選填），例：人字300條（訂製色）"></div>
-<div class="step" id="s4" hidden><h2>規格</h2><input id="spec" placeholder="例：90*14 或 90*14/F1俄羅斯樺木夾板"><div id="part" class="chips" style="margin-top:8px"></div><input id="qty" inputmode="numeric" placeholder="數量（選填），例：17"></div>
+<div class="step" id="s2" hidden><h2>品項</h2><div class="chips" id="item"></div><input id="itemX" placeholder="或自行輸入品項"><div id="patBox" hidden><h2 style="margin-top:12px">拼法</h2><div class="chips" id="pat"></div></div></div>
+<div class="step" id="s3" hidden><h2 id="h3">樹種</h2><div class="chips" id="sp"></div><input id="spX" placeholder="或自行輸入樹種／花色型號"><div id="cntBox" hidden><h2 style="margin-top:12px">條數</h2><div class="chips" id="cnt"></div><input id="cntX" placeholder="或自行輸入條數"></div><div id="colBox" hidden><h2 style="margin-top:12px">顏色</h2><div class="chips" id="col"></div><input id="colX" placeholder="或自行輸入顏色"></div></div>
+<div class="step" id="s4" hidden><h2>規格</h2><input id="spec" placeholder="例：90*14"><label class="ck" id="plyBox" hidden><input type="checkbox" id="ply">加上 F1俄羅斯樺木夾板</label><div id="part" class="chips" style="margin-top:8px"></div><input id="qty" inputmode="numeric" placeholder="數量（選填），例：17"></div>
 <div class="step" id="s5" hidden><h2>施工方式</h2><div class="chips" id="way"></div>
 <div id="extra" hidden><label>完成高度（公分）<input id="hi" inputmode="decimal" placeholder="例：2.7"></label><div id="cks"><label class="ck"><input type="checkbox" id="c1">含防潮布</label><label class="ck"><input type="checkbox" id="c2">含靜音墊</label></div></div></div>
 <div class="step money" id="s6" hidden><h2 id="h6">金額</h2><input id="price" inputmode="numeric" placeholder="請填金額"><button class="main" id="add">加入報價單</button><p id="msg" role="alert"></p></div>
@@ -72,17 +72,19 @@ pre{white-space:pre-wrap;font:inherit;background:var(--bg);border:3px solid var(
 <script>
 const $=id=>document.getElementById(id);
 const WOOD=['橡木','北美胡桃','水曲柳','緬甸柚木','北美楓木'];
-const SOLID=['精緻海島型','佳木思海島型','緬甸柚木集成海島型','橡木集成海島型','魚骨拼精緻海島型'];
-const SPC=['SPC卡扣-萊克系列','SPC'], LAM=['超耐磨卡扣','超耐磨卡扣-黑基材系列'];
-const SPCS=['納庫魯PCM075','馬西森PCM076'], LAMS=['LAJ9616-9','LAJ9616-6','LAJ001-7'];
+const SOLID=['精緻海島型','佳木思海島型','緬甸柚木集成海島型','橡木集成海島型'];
+const SPC=['SPC卡扣-萊克系列','SPC卡扣-平紋系列'], LAM=['超耐磨卡扣-黑基材系列'];
+const LAKE=['克雷特PCM071','洛蒙德PCM072','加爾達PCM073','阿納西PCM074','納庫魯PCM075','馬西森PCM076','布萊德PCM077','伊賽克PCM078'];
+const FLAT=['PC8002S-1','PC8002-14','PC8020-27','PC8021-08','PC8069-01','PC8828-01'];
+const LAMS=['LAJ001-1','LAJ001-7','LAJ003-3','LAJ9616-6','LAJ9616-9','LAJ9616-10','LAJ9616-14','LAJ9616-16'];
 // [名稱, 類型, 品項, 樹種／花色]
 const C=[
 ['海島型完工價','f',SOLID,WOOD],
-['SPC完工價','f',SPC,SPCS],
+['SPC完工價','f',SPC,[]],
 ['超耐磨完工價','f',LAM,LAMS],
-['樓梯板完工價','s',['集成實木樓梯板','海島型複合拼接樓梯板','SPC樓梯板'],['松木','北美楓木','橡木','萊克PCM076馬西森']],
+['樓梯板完工價','s',['集成實木樓梯板','海島型複合拼接樓梯板','SPC樓梯板'],['松木','北美楓木','橡木']],
 ['海島型材料價','m',['精緻海島型','佳木思海島型','佳木思專用防水膠（500ml）|瓶','F1四方落葉松板3尺*6尺|片','四分防蟲底板4尺*8尺|片','防潮布|捲','IXPE靜音墊|捲'],WOOD],
-['SPC材料價','x',['SPC奈米鋅抗菌系列','SPC平紋系列','SPC卡扣-萊克系列'],SPCS],
+['SPC材料價','x',SPC,[]],
 ['超耐磨材料價','x',LAM,LAMS],
 ['樓梯板材料價','m',['集成實木樓梯板','海島型複合拼接樓梯板'],['松木','北美楓木','橡木']]
 ];
@@ -98,14 +100,21 @@ const cat=()=>C.find(c=>c[0]===S.cat);
 const item=()=>$('itemX').value.trim()||S.item||'';
 const species=()=>$('spX').value.trim()||S.sp||'';
 const acc=()=>item().includes('|');
+const spList=()=>item().includes('平紋')?FLAT:item().includes('萊克')||item().startsWith('SPC')?LAKE:cat()[3];
+function autoSpec(){
+ const n=cat()[0];if(n.startsWith('樓梯'))return;
+ if(n.startsWith('SPC'))$('spec').value=item().includes('萊克')?'1535*230*8mm':item().includes('平紋')?'1220*228.6*6.5mm':'';
+ if(n.startsWith('超耐磨'))$('spec').value=/^LAJ00/.test(species())?'1216*196*8mm':/^LAJ9616/.test(species())?'1515*238*8mm':'';
+}
+const spChips=()=>chips('sp',spList(),'sp',()=>{$('spX').value='';autoSpec();flow()});
 function flow(){
  const c=cat(); if(!c)return;
  const t=c[1], stair=c[0].startsWith('樓梯');
  const show=(id,on)=>{if(on&&$(id).hidden)bounce($(id));$(id).hidden=!on};
  const ok2=!!item(), ok3=ok2&&(acc()||!!species());
  const ok4=ok3&&(acc()||!!$('spec').value.trim());
- show('s2',true);show('s3',ok2&&!acc());show('s4',ok3);
- $('spec').hidden=acc();$('part').hidden=!stair;
+ show('s2',true);$('cntBox').hidden=!c[0].startsWith('海島型');$('colBox').hidden=!/^(海島型|樓梯板)/.test(c[0]);show('patBox',item()==='精緻海島型');show('s3',ok2&&!acc());show('s4',ok3);
+ $('spec').hidden=acc();$('plyBox').hidden=acc()||!c[0].startsWith('海島型');$('part').hidden=!stair;
  show('s5',t==='f'&&ok4);
  $('extra').hidden=!S.way;
  $('cks').hidden=S.way==='直鋪'&&c[0]!=='海島型完工價';
@@ -119,16 +128,20 @@ function unit(){
  return '坪';
 }
 function pickCat(){
- S={cat:S.cat,part:'一般踏板'};['itemX','spX','suf','spec','qty','price','hi'].forEach(i=>$(i).value='');$('c1').checked=$('c2').checked=false;$('msg').textContent='';
+ S={cat:S.cat,part:'一般踏板',pat:'一般拼',cnt:'不標示',col:'不標示'};['itemX','spX','cntX','colX','spec','qty','price','hi'].forEach(i=>$(i).value='');$('c1').checked=$('c2').checked=$('ply').checked=false;$('msg').textContent='';
  const c=cat();
- chips('item',c[2],'item',()=>{$('itemX').value='';flow()});
- chips('sp',c[3],'sp',()=>{$('spX').value='';flow()});
+ chips('item',c[2],'item',()=>{$('itemX').value='';S.sp='';$('spX').value='';spChips();autoSpec();flow()});
+ spChips();
+ chips('pat',['一般拼','魚骨拼','人字拼'],'pat',flow);
+ chips('cnt',['不標示','120條','150條','200條','300條'],'cnt',()=>{$('cntX').value='';flow()});
+ chips('col',['不標示','本色','訂製色'],'col',()=>{$('colX').value='';flow()});
  chips('part',['一般踏板','三角轉台','方形轉台'],'part',flow);
  chips('way',['平鋪','直鋪','直貼'],'way',()=>{$('hi').value=S.way==='直貼'?'1.2':'';$('c1').checked=$('c2').checked=false;flow()});
  flow();
 }
 chips('cat',C.map(c=>c[0]),'cat',pickCat);
-['itemX','spX','spec'].forEach(i=>$(i).oninput=()=>{if(i==='itemX'){S.item='';[...$('item').children].forEach(b=>b.setAttribute('aria-pressed',false))}if(i==='spX'){S.sp='';[...$('sp').children].forEach(b=>b.setAttribute('aria-pressed',false))}flow()});
+['cnt','col'].forEach(k=>$(k+'X').oninput=()=>{S[k]='不標示';[...$(k).children].forEach((b,i)=>b.setAttribute('aria-pressed',!i&&!$(k+'X').value))});
+['itemX','spX','spec'].forEach(i=>$(i).oninput=()=>{if(i==='itemX'){S.item='';[...$('item').children].forEach(b=>b.setAttribute('aria-pressed',false));S.sp='';spChips();autoSpec()}if(i==='spX'){S.sp='';[...$('sp').children].forEach(b=>b.setAttribute('aria-pressed',false));autoSpec()}flow()});
 
 $('add').onclick=()=>{
  const c=cat(),t=c[1],stair=c[0].startsWith('樓梯');
@@ -136,12 +149,18 @@ $('add').onclick=()=>{
  if(!(+price>0)){$('msg').textContent='請填金額（數字）';return}
  if(t==='f'&&!hi){$('msg').textContent='請先填完成高度';$('hi').focus();return}
  const name=item().split('|')[0],s=acc()?'':species();
- let title=stair?(name.startsWith('SPC')?name+'（'+s+'）':s+name):s?name+'-'+s:name;
- title+=$('suf').value.trim()&&!acc()?$('suf').value.trim():'';
+ let title=stair?(name.startsWith('SPC')?name+'（'+(LAKE.includes(s)?'萊克':'')+s+'）':s+name):s?name+'-'+s:name;
+ const pick=k=>$(k+'Box').hidden||acc()?'':$(k+'X').value.trim()||(S[k]==='不標示'?'':S[k]);
+ let n=pick('cnt'),col=pick('col');
+ if(/^\d+$/.test(n))n+='條';
+ title+=n;
  if(stair&&S.part!=='一般踏板')title='［'+S.part+'］'+title;
+ if(name==='精緻海島型'&&S.pat!=='一般拼')title+=S.pat;
+ if(col)title+='（'+col+'）';
  const lines=[];
  const sp=$('spec').value.trim(),m=sp.match(/^(\d+(?:\.\d+)?)\s*[*xX×]\s*(\d+(?:\.\d+)?)(.*)$/);
- if(!acc())lines.push('▪️規格：'+(stair||!m?sp:m[1]+'寬*'+m[2]+'mm厚'+m[3]));
+ const ply=!$('plyBox').hidden&&$('ply').checked&&!sp.includes('樺木夾板')?'/F1俄羅斯樺木夾板':'';
+ if(!acc())lines.push('▪️規格：'+(stair||!m||/^\s*(mm)?\s*[*xX×]/.test(m[3])?sp:m[1]+'寬*'+m[2]+'mm厚'+m[3].replace(/^\s*mm/,''))+ply);
  const label=t==='f'?S.way.replace('直貼','直鋪')+'優惠價':t==='s'?'完工價':'材料現金價';
  lines.push('▪️'+label+'：$'+price+'/'+unit()+($('qty').value.trim()?'———共'+$('qty').value.trim()+unit():''));
  if(t==='f'){
@@ -166,7 +185,7 @@ function render(){
  $('list').innerHTML='';
  list.forEach((q,i)=>{const li=document.createElement('li'),n=document.createElement('span'),b=document.createElement('button');n.textContent=q.title;b.textContent='刪除';b.onclick=()=>{list.splice(i,1);render()};li.append(n,b);$('list').append(li)});
  $('out').textContent=Object.keys(G).map(k=>{const a=list.filter(q=>q.g===k);if(!a.length)return'';
-  return G[k][0]+'\n\n'+G[k][1]+'\n\n'+a.map((q,i)=>('➊➋➌➍➎➏➐➑➒➓'[i]||i+1+'.')+' '+q.title+'\n'+q.body).join('\n\n')+'\n\n'+G[k][2]}).filter(Boolean).join('\n\n――――――\n\n')||'還沒有品項，請先在上方估價。';
+  return G[k][1]+'\n\n'+a.map((q,i)=>('➊➋➌➍➎➏➐➑➒➓'[i]||i+1+'.')+' '+q.title+'\n'+q.body).join('\n\n')+'\n\n'+G[k][2]}).filter(Boolean).map((x,i)=>i?x.replace('您好！\n\n',''):x).join('\n\n――――――\n\n')||'還沒有品項，請先在上方估價。';
 }
 $('copy').onclick=async()=>{
  if(!list.length)return;const t=$('out').textContent;
